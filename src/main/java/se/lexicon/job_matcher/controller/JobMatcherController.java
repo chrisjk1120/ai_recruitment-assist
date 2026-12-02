@@ -1,0 +1,24 @@
+package se.lexicon.job_matcher.controller;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.http.codec.ServerSentEvent;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
+import se.lexicon.job_matcher.service.JobMatcherService;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/v1/ai")
+@RequiredArgsConstructor
+public class JobMatcherController {
+    private final JobMatcherService jobMatcherService;
+
+    @PostMapping("/match")
+    public String matchApplicant(@RequestParam String resume, @RequestParam String job_requirements){
+        return JobMatcherService.match(resume,job_requirements);
+
+
+    }
+}
