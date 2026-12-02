@@ -28,7 +28,7 @@ public class JobMatcherController {
     @PostMapping("/match")
     public ResponseEntity matchApplicant(@RequestParam String resume, @RequestParam String job_requirements){
         try {
-            return ResponseEntity jobMatcherService.match(resume, job_requirements);
+            return ResponseEntity.ok().body(jobMatcherService.match(resume, job_requirements));
         } catch (BackendErrorException e) {
             return ResponseEntity.internalServerError().body("Something is wrong with the backend");
         }
@@ -37,7 +37,7 @@ public class JobMatcherController {
 
     @PostMapping("/matchfromfile")
     public ResponseEntity handleFile(@RequestPart MultipartFile resume, @RequestPart MultipartFile jobRequirements){
-        private final Path uploadDir = Paths.get("uploads");
+        final Path uploadDir = Paths.get("uploads");
         if(resume.isEmpty() ||jobRequirements.isEmpty())
         {
             return ResponseEntity.badRequest().body("Both resume and jobRequirements-files are required");
@@ -51,5 +51,6 @@ public class JobMatcherController {
         } catch (Exception e){
             return ResponseEntity.internalServerError().body("Something went wrong handling files.");
         }
+        return ResponseEntity.ok().body("to be continued");
     }
 }
