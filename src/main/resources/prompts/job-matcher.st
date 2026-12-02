@@ -1,7 +1,8 @@
 Evalute this candidate for the role, provide
 information about why you think it's a good match.
 
-Please also notice that not everything is hard requirements.
+Please also notice that not everything is hard requirements, but
+you should consider if the there is some kind of skills anyway.
 
 This is the candidates resume:
 {resume}
@@ -9,7 +10,11 @@ This is the candidates resume:
 And the requirements for the job is:
 {requirements}
 
-Analyze the resume with the requirements, and give me structured
-data about the strenghts and missing skills of the applicatant.
+Compare the applicants resume with the requirements for the job,
+provide an assessment of the application, telling us why or
+why not this is a strong candidate.
 
-Also provide an clear and actionable feedback. Return the data as a structured javaobject.
+Provide an clear and actionable feedback, together with
+strong skills, and where the applicatant may be missing out.
+
+Return data as a java-record
