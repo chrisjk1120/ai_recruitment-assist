@@ -5,12 +5,18 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import se.lexicon.job_matcher.Exceptions.BackendErrorException;
 import se.lexicon.job_matcher.service.JobMatcherService;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 @Slf4j
 @RestController
@@ -20,17 +26,30 @@ public class JobMatcherController {
     private final JobMatcherService jobMatcherService;
 
     @PostMapping("/match")
-    public String matchApplicant(@RequestParam String resume, @RequestParam String job_requirements){
+    public ResponseEntity matchApplicant(@RequestParam String resume, @RequestParam String job_requirements){
         try {
-            return jobMatcherService.match(resume, job_requirements);
+            return ResponseEntity jobMatcherService.match(resume, job_requirements);
         } catch (BackendErrorException e) {
-            return "Something is wrong with the backend";
+            return ResponseEntity.internalServerError().body("Something is wrong with the backend");
         }
 
     }
 
-    @RequestMapping("/matchfromfile")
-    public String handleFile(@RequestParam MultipartFile resume, @RequestParam MultipartFile jobRequirements){
+    @PostMapping("/matchfromfile")
+    public ResponseEntity handleFile(@RequestPart MultipartFile resume, @RequestPart MultipartFile jobRequirements){
+        private final Path uploadDir = Paths.get("uploads");
+        if(resume.isEmpty() ||jobRequirements.isEmpty())
+        {
+            return ResponseEntity.badRequest().body("Both resume and jobRequirements-files are required");
+        }
+        try {
+            Files.createDirectories(uploadDir);
 
+            // First handle resume-file
+            String resumeFile = Paths.get(resume.getOriginalFilename()).getFileName().toString();
+            Path targetLocation = uploadDir.resolve(resumeFile);
+        } catch (Exception e){
+            return ResponseEntity.internalServerError().body("Something went wrong handling files.");
+        }
     }
 }
