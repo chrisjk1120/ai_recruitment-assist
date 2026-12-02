@@ -9,6 +9,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 
+
+
+
 public class helper {
 
     public static String PDF2Text(File filename){
@@ -17,7 +20,8 @@ public class helper {
             stripper.setSortByPosition(true);
             return stripper.getText(document);
         } catch (IOException e) {
-            throw new BackendErrorException("An error occured parsing provided PDF");
+
+            throw new BackendErrorException("An error occured parsing provided PDF" + e.getMessage());
         }
     }
 }

@@ -7,6 +7,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.codec.ServerSentEvent;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
@@ -19,6 +20,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.UUID;
+
 import se.lexicon.job_matcher.parser.helper;
 @Slf4j
 @RestController
@@ -39,7 +42,7 @@ public class JobMatcherController {
 
     @PostMapping("/matchfromfile")
     public ResponseEntity handleFile(@RequestPart MultipartFile resume, @RequestPart MultipartFile jobRequirements){
-        final Path uploadDir = Paths.get("uploads");
+        final Path uploadDir = Paths.get("e:\\uploads");
         if(resume.isEmpty() ||jobRequirements.isEmpty())
         {
             return ResponseEntity.badRequest().body("Both resume and jobRequirements-files are required");
@@ -47,20 +50,33 @@ public class JobMatcherController {
         try {
             Files.createDirectories(uploadDir);
 
-            // First handle resume-file
-            String resumeFile = Paths.get(resume.getOriginalFilename()).getFileName().toString();
-            Path targetLocation = uploadDir.resolve(resumeFile);
-            String requireMentFile = Paths.get(jobRequirements.getOriginalFilename()).getFileName().toString();
+
+            // First create a random name based on the filename.
+            String safeResumeName = UUID.randomUUID() + "_" + StringUtils.cleanPath(resume.getOriginalFilename());
+            String safeRequirementName = UUID.randomUUID() + "_" + StringUtils.cleanPath(jobRequirements.getOriginalFilename());
+
+            // Set first path
+            Path targetPath = uploadDir.resolve(safeResumeName).normalize();
+            // Copy
+            Files.copy(resume.getInputStream(), uploadDir.resolve(safeResumeName).normalize(),StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(jobRequirements.getInputStream(), uploadDir.resolve(safeRequirementName).normalize(),StandardCopyOption.REPLACE_EXISTING);
+
+
+
+
+
+
             try {
-                String resumeText = helper.PDF2Text(new File(requireMentFile));
-                String requirementText = helper.PDF2Text(new File(requireMentFile));
+                String resumeText = helper.PDF2Text(uploadDir.resolve(safeResumeName).toFile());
+                String requirementText = helper.PDF2Text(uploadDir.resolve(safeRequirementName).toFile());
+                return ResponseEntity.ok().body(jobMatcherService.match(resumeText,requirementText));
             } catch (Exception e) {
                 throw new BackendErrorException(e.getMessage());
             }
         } catch (Exception e){
-            return ResponseEntity.internalServerError().body("Something went wrong handling files.");
+            return ResponseEntity.internalServerError().body("Something went wrong handling files:" + e.getMessage());
         }
 
-        return ResponseEntity.ok().body("to be continued");
+       
     }
 }
