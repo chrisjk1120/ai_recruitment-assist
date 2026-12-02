@@ -12,12 +12,14 @@ import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import se.lexicon.job_matcher.Exceptions.BackendErrorException;
 import se.lexicon.job_matcher.service.JobMatcherService;
+
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-
+import se.lexicon.job_matcher.parser.helper;
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/ai")
@@ -48,9 +50,17 @@ public class JobMatcherController {
             // First handle resume-file
             String resumeFile = Paths.get(resume.getOriginalFilename()).getFileName().toString();
             Path targetLocation = uploadDir.resolve(resumeFile);
+            String requireMentFile = Paths.get(jobRequirements.getOriginalFilename()).getFileName().toString();
+            try {
+                String resumeText = helper.PDF2Text(new File(requireMentFile));
+                String requirementText = helper.PDF2Text(new File(requireMentFile));
+            } catch (Exception e) {
+                throw new BackendErrorException(e.getMessage());
+            }
         } catch (Exception e){
             return ResponseEntity.internalServerError().body("Something went wrong handling files.");
         }
+
         return ResponseEntity.ok().body("to be continued");
     }
 }
