@@ -9,5 +9,4 @@ public record ApplicantData(
         List<Skill> weak_skills,
         String applicant_summary,
         List<String> interview_questions
-) {
-}
+) { }
