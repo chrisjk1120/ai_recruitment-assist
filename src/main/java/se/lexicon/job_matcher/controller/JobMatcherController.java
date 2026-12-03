@@ -41,7 +41,7 @@ public class JobMatcherController {
     }
 
     @PostMapping("/matchfromfile")
-    public ResponseEntity handleFile(@RequestPart MultipartFile resume, @RequestPart MultipartFile jobRequirements){
+    public ResponseEntity handleFile(@RequestParam("resumeFile") MultipartFile resume, @RequestParam("jobFile") MultipartFile jobRequirements){
         final Path uploadDir = Paths.get("e:\\uploads");
         if(resume.isEmpty() ||jobRequirements.isEmpty())
         {
