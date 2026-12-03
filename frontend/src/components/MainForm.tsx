@@ -96,9 +96,9 @@ function handleSubmission(event) {
     // Ok next we need to find out which mode we are in.
     if(resumeText==null || jobDescriptionText==null)
     {
-
+        // If true, assume fileupload
     } else {
-
+        // If false, assume text input
     }
 
 
